@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Para ti ♥</title>
+  <style>
+    :root{
+      --bg:#0f1226;
+      --card:#fff7;
+      --accent:#ff6b81;
+      --glass: rgba(255,255,255,0.07);
+      --glass-2: rgba(255,255,255,0.04);
+      --maxw:900px;
+      --font-sans: "Helvetica Neue", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font-sans);
+      background: radial-gradient(ellipse at 10% 0%, #1b1f38 0%, var(--bg) 50%);
+      color:#fff;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      overflow:hidden;
+    }
+
+    /* Corazones de fondo */
+    .heart-bg{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      overflow:hidden;
+    }
+    .heart{
+      position:absolute;
+      bottom:-10%;
+      width:28px;
+      height:28px;
+      background:var(--accent);
+      transform:rotate(-45deg);
+      border-radius:6px 6px 0 0;
+      opacity:0.9;
+      animation:rise linear infinite;
+      box-shadow:0 6px 18px rgba(0,0,0,0.35), inset -6px -6px 12px rgba(255,255,255,0.06);
+    }
+    .heart:before,
+    .heart:after{
+      content:"";
+      position:absolute;
+      width:28px;height:28px;
+      border-radius:50%;
+      background:var(--accent);
+      top:-14px;
+      left:0;
+    }
+    .heart:after{ left:14px; top:0; }
+
+    @keyframes rise{
+      0%{transform:translateY(0) rotate(-45deg) scale(0.8); opacity:0}
+      10%{opacity:1}
+      100%{transform:translateY(-140vh) rotate(10deg) scale(1.1); opacity:0}
+    }
+
+    /* Contenedor principal */
+    .wrap{
+      z-index:2;
+      width:100%;
+      max-width:var(--maxw);
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:24px;
+      align-items:start;
+      padding:28px;
+    }
+
+    /* Carta */
+    .letter {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      padding:28px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+      min-height:320px;
+    }
+    .letter .title{
+      font-size:20px;
+      color:var(--accent);
+      margin-bottom:8px;
+      letter-spacing:0.6px;
+    }
+    .letter .text{
+      font-size:18px;
+      line-height:1.6;
+      white-space:pre-wrap;
+      color:#fff;
+      min-height:180px;
+    }
+    .controls{
+      margin-top:16px;
+      display:flex;
+      gap:12px;
+    }
+    button{
+      cursor:pointer;
+      border:0;
+      background:var(--accent);
+      color:white;
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:600;
+      box-shadow:0 6px 18px rgba(0,0,0,0.3);
+    }
+    button.ghost{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.12);
+    }
+
+    /* Panel lateral: foto + reproductor */
+    .side{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      padding:105px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      align-items:center;
+      justify-content:flex-start;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+    .photo{
+      width:100%;
+      height:220px;
+      border-radius:12px;
+      background-image:linear-gradient(120deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      position:relative;
+    }
+    .photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    .player{
+      width:100%;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:6px;
+    }
+    .player .big{
+      font-weight:700;
+    }
+
+    /* Responsive */
+    @media (max-width:900px){
+      .wrap{ grid-template-columns: 1fr; }
+      .side{ order: -1; }
+    }
+
+    /* Tipo máquina de escribir */
+    .cursor{
+      display:inline-block;
+      width:10px;
+      background:linear-gradient(90deg, #fff 0 30%, transparent 30%);
+      margin-left:6px;
+      animation:blink 1s steps(2) infinite;
+      height:1em;
+      vertical-align:bottom;
+    }
+    @keyframes blink{ 50%{opacity:0} }
+
+  </style>
+</head>
+<body>
+  <div class="heart-bg" id="heart-bg" aria-hidden="true"></div>
+
+  <div class="wrap" role="main" aria-labelledby="mainTitle">
+    <section class="letter" aria-label="Carta para mi pareja">
+      <div class="title" id="mainTitle">Para mi amor ♥</div>
+
+      <div class="text" id="letterText" aria-live="polite">
+        <!-- Texto aparecerá aquí con efecto -->
+      </div>
+
+      <div class="controls" role="region" aria-label="Controles de la carta y la música">
+        <button id="revealBtn">Abrir carta</button>
+        <button id="replayBtn" class="ghost" style="display:none">Leer otra vez</button>
+        <button id="toggleMusic" class="ghost">Reproducir música</button>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Panel lateral">
+      <div class="photo" aria-hidden="false">
+        <!-- Sustituye src por una foto vuestra -->
+        <img src="Imagen de WhatsApp 2025-08-11 a las 22.52.07_e1cf2ea4.jpg" alt="Nuestra foto">
+      </div>
+
+      <div class="player" aria-hidden="false">
+        <div>
+          <div style="font-size:14px; opacity:0.9">Canción</div>
+          <div class="big" id="songTitle">Tu canción</div>
+        </div>
+        <div id="timeDisplay" style="text-align:right; font-size:13px; opacity:0.9">00:00</div>
+      </div>
+
+      <div style="font-size:13px; opacity:0.9; text-align:center; margin-top:6px">
+        Consejo: pulsa "Reproducir música" si quieres que suene mientras lees.
+      </div>
+    </aside>
+  </div>
+
+  <!-- Audio (pon aquí tu archivo mp3 o url). Nota: muchos navegadores requieren interacción del usuario para reproducir -->
+  <audio id="bgAudio" loop preload="none">
+    <source src="Río Roma - Mi Persona Favorita (Lyric Video).mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // Texto de la carta: edítalo a tu gusto.
+    const letterContent = `Mi amor,
+
+Te admiro mucho, eres una gran mujer que ilumina mi vida con su fuerza y ternura. A tu lado todo es mejor y cada momento se llena de amor.
+
+Gracias por ser quien eres y por compartir tu corazón conmigo.
+
+TE AMO
+LIZBETH EVELYN BAQUE PONCE`;
+
+    // Elementos
+    const letterTextEl = document.getElementById('letterText');
+    const revealBtn = document.getElementById('revealBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const audio = document.getElementById('bgAudio');
+    const toggleMusicBtn = document.getElementById('toggleMusic');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const heartBg = document.getElementById('heart-bg');
+
+    // Machine typewriter effect
+    function typeText(text, el, speed = 36){
+      el.textContent = '';
+      let i = 0;
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+      el.appendChild(cursor);
+      return new Promise(resolve=>{
+        function step(){
+          if(i < text.length){
+            cursor.insertAdjacentText('beforebegin', text[i++]);
+            setTimeout(step, speed + (text[i] === '\n' ? 100 : 0));
+          } else {
+            cursor.remove();
+            resolve();
+          }
+        }
+        step();
+      });
+    }
+
+    // Reveal actions
+    revealBtn.addEventListener('click', async ()=>{
+      revealBtn.disabled = true;
+      revealBtn.textContent = 'Abriendo...';
+      // Empieza la animación de corazones
+      spawnHearts(12);
+      await typeText(letterContent, letterTextEl, 28);
+      revealBtn.style.display = 'none';
+      replayBtn.style.display = 'inline-block';
+      revealBtn.disabled = false;
+      revealBtn.textContent = 'Abrir carta';
+    });
+
+    replayBtn.addEventListener('click', async ()=>{
+      replayBtn.disabled = true;
+      letterTextEl.textContent = '';
+      await typeText(letterContent, letterTextEl, 22);
+      replayBtn.disabled = false;
+    });
+
+    // Music control
+    toggleMusicBtn.addEventListener('click', ()=>{
+      if(audio.paused){
+        audio.play().catch(()=>{ /* si falla, no hacemos nada */ });
+        toggleMusicBtn.textContent = 'Pausar música';
+      } else {
+        audio.pause();
+        toggleMusicBtn.textContent = 'Reproducir música';
+      }
+    });
+
+    // Mostrar tiempo actual del audio
+    audio.addEventListener('timeupdate', ()=>{
+      const sec = Math.floor(audio.currentTime % 60).toString().padStart(2,'0');
+      const min = Math.floor(audio.currentTime / 60).toString().padStart(2,'0');
+      timeDisplay.textContent = `${min}:${sec}`;
+    });
+
+    // Genera corazones en el fondo con posiciones y tiempos aleatorios
+    function spawnHearts(n=8){
+      for(let i=0;i<n;i++){
+        const h = document.createElement('div');
+        h.className = 'heart';
+        const size = 14 + Math.random()*34;
+        h.style.width = h.style.height = size + 'px';
+        h.style.left = (Math.random()*110 - 5) + '%';
+        h.style.animationDuration = (6 + Math.random()*10) + 's';
+        h.style.opacity = (0.6 + Math.random()*0.4);
+        h.style.transform = `rotate(${ -45 + Math.random()*80 }deg)`;
+        heartBg.appendChild(h);
+        // limpiar después
+        setTimeout(()=> h.remove(), (parseFloat(h.style.animationDuration) + 0.5) * 1000);
+      }
+    }
+
+    // Pequeña sugerencia: Añadir muchos corazones lentamente
+    setInterval(()=> spawnHearts(1), 1600);
+
+    // Accesibilidad: permitir Reveal con Enter desde el botón
+    revealBtn.addEventListener('keyup', (e)=>{ if(e.key === 'Enter') revealBtn.click(); });
+
+    // Prevent dark mobile autoplay rules: set preload to none and require interaction (already done)
+  </script>
+</body>
+</html>
